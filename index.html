@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test Data Generator – Sarvesha G N</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F6F7FB; --surface:#FFFFFF; --ink:#0F172A; --muted:#5A6478; --line:#E2E6F0;
+  --brand:#4338CA; --brand-ink:#FFFFFF; --soft:#EAE9FB; --teal:#0B8F8C;
+  --pass:#0E8F5F; --fail:#C42B3B; --warn:#B45F06; --hero:#14123A; --hero-ink:#F4F3FF; --hero-muted:#B9B6E8;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1020; --surface:#171B30; --ink:#EDF0FA; --muted:#A3ACC4; --line:#272D48;
+    --brand:#8B86FF; --brand-ink:#0D1020; --soft:#232855; --teal:#4FD1CC;
+    --pass:#4ADE9E; --fail:#FF7585; --warn:#F5B35C; --hero:#171B30; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1020; --surface:#171B30; --ink:#EDF0FA; --muted:#A3ACC4; --line:#272D48;
+  --brand:#8B86FF; --brand-ink:#0D1020; --soft:#232855; --teal:#4FD1CC;
+  --pass:#4ADE9E; --fail:#FF7585; --warn:#F5B35C; --hero:#171B30; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Manrope",system-ui,sans-serif}
+h1,h2{font-family:"Sora","Manrope",sans-serif;margin:0;line-height:1.2}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:0 0 28px 28px;padding-bottom:32px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font:800 17px "Sora",sans-serif}
+#theme{background:transparent;border:1.5px solid var(--hero-muted);color:var(--hero-ink);border-radius:999px;min-height:42px;padding:0 16px;font:600 14px "Manrope",sans-serif;cursor:pointer}
+.hero h1{font-size:clamp(30px,8vw,48px);font-weight:800;margin-top:10px}
+.hero p{color:var(--hero-muted);font-size:17px;max-width:38em;margin:14px 0 0}
+main{padding:28px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.controls{display:grid;gap:16px}
+label,.lab{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+select,input[type=number]{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:600 16px "Manrope",sans-serif}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{flex:1;margin:0;text-align:center;padding:12px 4px;cursor:pointer;font-weight:600;font-size:15px}
+.seg input:checked+label{background:var(--brand);color:var(--brand-ink)}
+.seg input:focus-visible+label{outline:3px solid var(--brand);outline-offset:-3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--brand);background:transparent;color:var(--brand);font:700 15px "Manrope",sans-serif;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.head h2{font-size:21px}
+.item{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.item:first-of-type{border-top:0}
+.pill{justify-self:start;border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700;background:var(--soft)}
+.pill.Valid{color:var(--pass)} .pill.Invalid{color:var(--fail)} .pill.Edge{color:var(--warn)}
+code{font:500 14px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}
+code.none{color:var(--muted);font-style:italic}
+.note{color:var(--muted);font-size:14.5px}
+footer{padding:26px 0 44px;color:var(--muted);font-size:14.5px;text-align:center}
+@media(min-width:720px){.wrap{padding:0 32px}.controls{grid-template-columns:1fr 1fr}.controls .full{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <div class="top"><span class="logo">SG</span><button id="theme" type="button" aria-label="Switch light or dark theme">Theme</button></div>
+  <h1>Test data generator</h1>
+  <p>Create valid, invalid and boundary values for the fields you test every day: names, emails, Indian mobile numbers, PAN, IFSC, PIN codes, dates, passwords, numbers and text. Copy them or download a CSV.</p>
+</div></div>
+
+<main class="wrap">
+  <div class="card controls">
+    <div class="full"><label for="type">Field to test</label>
+      <select id="type"></select></div>
+    <div><span class="lab">Which values?</span>
+      <div class="seg" role="radiogroup" aria-label="Which values">
+        <input type="radio" name="mode" id="m-all" value="All" checked><label for="m-all">All</label>
+        <input type="radio" name="mode" id="m-v" value="Valid"><label for="m-v">Valid</label>
+        <input type="radio" name="mode" id="m-i" value="Invalid"><label for="m-i">Invalid</label>
+        <input type="radio" name="mode" id="m-e" value="Edge"><label for="m-e">Edge</label>
+      </div></div>
+    <div><label for="count">How many valid values?</label>
+      <input type="number" id="count" value="5" min="1" max="25"></div>
+    <div class="pair opt hidden" data-for="number"><div><label for="nmin">Minimum</label><input type="number" id="nmin" value="1"></div><div><label for="nmax">Maximum</label><input type="number" id="nmax" value="100"></div></div>
+    <div class="pair opt hidden" data-for="text"><div><label for="tmin">Minimum length</label><input type="number" id="tmin" value="3" min="0"></div><div><label for="tmax">Maximum length</label><input type="number" id="tmax" value="50" min="1" max="2000"></div></div>
+    <div class="opt hidden" data-for="date"><label for="dfmt">Date format</label>
+      <select id="dfmt"><option value="dmy">DD/MM/YYYY</option><option value="iso">YYYY-MM-DD</option><option value="mdy">MM/DD/YYYY</option></select></div>
+    <div class="full row"><button class="btn primary" id="gen" type="button">Generate again</button></div>
+  </div>
+
+  <div class="card" id="out" aria-live="polite">
+    <div class="head"><h2 id="title">Results</h2>
+      <div class="row"><button class="btn" id="copy" type="button">Copy JSON</button><button class="btn" id="csv" type="button">Download CSV</button></div></div>
+    <div id="list"></div>
+  </div>
+</main>
+<footer>Built by Sarvesha G N · All values are random dummy data for testing. PAN, IFSC and mobile values match the format only and are not real.</footer>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[R(0,a.length-1)];
+const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ',LO=L.toLowerCase(),D='0123456789',CH=L+D;
+const rs=(set,n)=>Array.from({length:Math.max(0,n)},()=>set[R(0,set.length-1)]).join('');
+const rep=(n,f)=>Array.from({length:n},f);
+const mk=t=>(v,n)=>({type:t,value:String(v),note:n});
+const V=mk('Valid'),I=mk('Invalid'),E=mk('Edge');
+const shuffle=s=>{const a=s.split('');for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a.join('')};
+const FIRST=['Arun','Priya','Karthik','Divya','Harish','Meena','Rahul','Ananya','Vikram','Sneha','Manoj','Lakshmi','Ravi','Kavya','Suresh','Deepa'];
+const LAST=['Kumar','Sharma','Nair','Reddy','Iyer','Gowda','Patel','Singh','Das','Menon','Rao','Naidu'];
+const BANKS=['SBIN','HDFC','ICIC','UTIB','PUNB','CNRB','BARB','KARB'];
+const HOLDER={P:'individual',C:'company',H:'HUF',F:'firm',A:'association of persons',T:'trust',B:'body of individuals',L:'local authority',J:'artificial juridical person',G:'government'};
+const num=(id,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:v};
+const mob=()=>pick('6789')+rs(D,9);
+const p=(n,w=2)=>String(n).padStart(w,'0');
+const fp=(y,m,d)=>{const f=$('dfmt').value;return f==='iso'?`${p(y,4)}-${p(m)}-${p(d)}`:f==='mdy'?`${p(m)}/${p(d)}/${p(y,4)}`:`${p(d)}/${p(m)}/${p(y,4)}`};
+const fd=d=>fp(d.getFullYear(),d.getMonth()+1,d.getDate());
+
+const G={
+ name:{label:'Full name',
+  valid:n=>rep(n,()=>V(pick(FIRST)+' '+pick(LAST),'Typical full name')),
+  invalid:()=>[I('','Empty value'),I('   ','Only spaces'),I('Ravi123','Digits in a name'),I('<script>alert(1)</script>','Script injection pattern'),I("'; DROP TABLE users;--",'SQL injection pattern'),I('A'.repeat(256),'256 characters, over a typical limit')],
+  edge:()=>[E('A','Single character'),E("O'Brien",'Apostrophe'),E('Anne-Marie','Hyphen'),E('Müller','Accented letters'),E('அருண் குமார்','Tamil script'),E('  Ravi Kumar  ','Leading and trailing spaces'),E('Ravi 😀','Emoji')]},
+ email:{label:'Email address',
+  valid:n=>rep(n,()=>V(`${pick(FIRST).toLowerCase()}.${pick(LAST).toLowerCase()}${R(1,999)}@example.com`,'Standard address')),
+  invalid:()=>[I('plainaddress','Missing @'),I('user@@example.com','Double @'),I('@example.com','No local part'),I('user@','No domain'),I('user name@example.com','Space in address'),I('.user@example.com','Leading dot'),I('user.@example.com','Trailing dot in local part'),I('user@example','Missing top-level domain'),I('user@exam ple.com','Space in domain'),I('a'.repeat(250)+'@example.com','Over 254 characters')],
+  edge:()=>[E('a@example.com','Shortest local part'),E('a'.repeat(64)+'@example.com','64-character local part, the limit'),E('USER@EXAMPLE.COM','Uppercase'),E('user+tag@example.com','Plus tag'),E('user@sub.domain.example.com','Subdomain'),E('user_name-1@example.co.in','Underscore, hyphen and .co.in'),E(' user@example.com ','Surrounding spaces')]},
+ mobile:{label:'Mobile number (India)',
+  valid:n=>rep(n,()=>V(mob(),'10 digits starting with 6 to 9')),
+  invalid:()=>[I('','Empty value'),I(rs(D,9),'9 digits'),I(mob()+'1','11 digits'),I('5'+rs(D,9),'Starts with 5'),I('98765abcde','Letters inside'),I('98765 4321','Space in the middle')],
+  edge:()=>[E('6'+rs(D,9),'Starts with 6, the lowest valid digit'),E('9'+rs(D,9),'Starts with 9'),E('+91'+mob(),'With +91 prefix'),E('91'+mob(),'With 91 prefix, no plus'),E('0'+mob(),'With a leading 0'),E(rs(D,5)+'-'+rs(D,5),'Dash in the middle')]},
+ pan:{label:'PAN',
+  valid:n=>rep(n,()=>V(rs(L,3)+pick(Object.keys(HOLDER))+rs(L,1)+rs(D,4)+rs(L,1),'Format AAAAA9999A')),
+  invalid:()=>[I('','Empty value'),I((rs(L,5)+rs(D,4)+rs(L,1)).toLowerCase(),'Lowercase letters'),I(rs(L,4)+rs(D,4)+rs(L,1),'9 characters'),I(rs(L,5)+rs(D,5)+rs(L,1),'11 characters'),I(rs(D,5)+rs(L,4)+rs(D,1),'Digits and letters swapped'),I(rs(L,5)+rs(D,3)+'#'+rs(L,1),'Special character'),I(rs(L,3)+'Z'+rs(L,1)+rs(D,4)+rs(L,1),'4th character is not a valid holder type')],
+  edge:()=>Object.keys(HOLDER).map(t=>E(rs(L,3)+t+rs(L,1)+rs(D,4)+rs(L,1),'Holder type '+t+' ('+HOLDER[t]+')'))},
+ ifsc:{label:'IFSC code',
+  valid:n=>rep(n,()=>V(pick(BANKS)+'0'+rs(CH,6),'4-letter bank code, 0, then 6 characters')),
+  invalid:()=>[I('','Empty value'),I(pick(BANKS)+'1'+rs(CH,6),'5th character is not 0'),I(pick(BANKS)+'0'+rs(CH,5),'10 characters'),I(pick(BANKS)+'0'+rs(CH,7),'12 characters'),I((pick(BANKS)+'0'+rs(L,6)).toLowerCase(),'Lowercase letters'),I(pick(BANKS)+'0'+rs(CH,3)+'-'+rs(CH,2),'Special character'),I(rs(D,4)+'0'+rs(CH,6),'Digits in the bank code')],
+  edge:()=>[E(pick(BANKS)+'0000000','All zeros branch code'),E(pick(BANKS)+'0ZZZZZZ','Highest letters branch code'),E(pick(BANKS)+'0'+rs(D,6),'Numeric branch code'),E(pick(BANKS)+'0'+rs(L,6),'Letters-only branch code'),E(' '+pick(BANKS)+'0'+rs(CH,6)+' ','Surrounding spaces')]},
+ pin:{label:'PIN code (India)',
+  valid:n=>rep(n,()=>V(R(1,8)+rs(D,5),'Six digits, first digit 1 to 8')),
+  invalid:()=>[I('','Empty value'),I(R(1,8)+rs(D,4),'5 digits'),I(R(1,8)+rs(D,6),'7 digits'),I('0'+rs(D,5),'Starts with 0'),I('60001A','Letter inside'),I('000000','All zeros'),I('600 001','Space in the middle')],
+  edge:()=>[E('100000','Lowest six-digit PIN'),E('999999','Highest six-digit value'),E('110001','Delhi format example'),E(' 600001 ','Surrounding spaces')]},
+ date:{label:'Date of birth',
+  valid:n=>{const now=new Date(),s=new Date(now.getFullYear()-60,now.getMonth(),now.getDate()).getTime(),e=new Date(now.getFullYear()-18,now.getMonth(),now.getDate()).getTime();return rep(n,()=>V(fd(new Date(R(s,e))),'Age between 18 and 60'))},
+  invalid:()=>{const n=new Date();return [I('','Empty value'),I(fp(2000,2,31),'31 February'),I(fp(2000,13,1),'Month 13'),I(fp(2000,1,32),'Day 32'),I(fp(0,0,0),'All zeros'),I(fp(2001,2,29),'29 February in a non-leap year'),I(fd(new Date(n.getFullYear()+1,n.getMonth(),n.getDate())),'Date in the future'),I('not a date','Text instead of a date')]},
+  edge:()=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();return [E(fp(2000,2,29),'29 February in a leap year'),E(fd(n),'Today'),E(fd(new Date(y-18,m,d)),'Exactly 18 years old today'),E(fd(new Date(y-18,m,d+1)),'One day short of 18'),E(fd(new Date(y-60,m,d)),'Exactly 60 years old'),E(fp(1900,1,1),'Very old date'),E(fp(1999,12,31),'Last day of a year')]}},
+ password:{label:'Password',
+  valid:n=>rep(n,()=>V(shuffle(rs(L,2)+rs(LO,4)+rs(D,2)+rs('@#$%&*!',1)+rs(L+LO+D,R(1,6))),'8 to 14 characters with upper, lower, digit and special')),
+  invalid:()=>[I('','Empty value'),I('Ab1@','Too short'),I('password1@','No uppercase letter'),I('PASSWORD1@','No lowercase letter'),I('Password@@','No digit'),I('Password12','No special character'),I('        ','Only spaces'),I('Aa1@'+'x'.repeat(130),'Over 128 characters'),I('Password1','Common password')],
+  edge:()=>[E('Ab1@'+rs(LO,4),'Exactly 8 characters'),E('Ab1@'+rs(L+LO+D,60),'64 characters'),E('Pass word1@','Contains a space'),E('Pässwörd1@','Accented letters'),E("Ab1@' OR '1'='1",'SQL injection pattern'),E('Ab1@<script>','Script tag'),E('Ab1@😀xyz','Emoji')]},
+ number:{label:'Number in a range',
+  valid:n=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];return rep(n,()=>V(R(a,b),'Inside '+a+' to '+b))},
+  invalid:()=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];const r=[I(a-1,'Just below the minimum'),I(b+1,'Just above the maximum'),I('abc','Letters'),I('','Empty value'),I('12.5','Decimal'),I('1e3','Scientific notation')];if(a>=0)r.push(I('-1','Negative number'));return r},
+  edge:()=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];const r=[E(a,'Minimum'),E(a+1,'Minimum plus one'),E(b-1,'Maximum minus one'),E(b,'Maximum'),E(' '+b+' ','Surrounding spaces')];if(a<=0&&b>=0)r.splice(2,0,E(0,'Zero'));return r}},
+ text:{label:'Text of a given length',
+  valid:n=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50)));return rep(n,()=>V(rs(LO+' ',R(a,b)).trim().padEnd(a,'x'),'Length '+a+' to '+b))},
+  invalid:()=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50))),r=[I('','Empty value'),I(' '.repeat(Math.max(a,1)),'Only spaces'),I(rs(LO,b+1),'One above the maximum'),I('<script>alert(1)</script>','Script injection pattern'),I("' OR '1'='1",'SQL injection pattern')];if(a>1)r.splice(2,0,I(rs(LO,a-1),'One below the minimum'));return r},
+  edge:()=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50)));return [E(rs(LO,a),'Minimum length'),E(rs(LO,a+1),'Minimum plus one'),E(rs(LO,Math.max(0,b-1)),'Maximum minus one'),E(rs(LO,b),'Maximum length'),E('Line one\nLine two','Line break'),E('Test 😀 café','Emoji and accents'),E(' text ','Surrounding spaces')]}}
+};
+
+const sel=$('type');
+Object.keys(G).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=G[k].label;sel.appendChild(o)});
+let rows=[];
+function mode(){return document.querySelector('input[name=mode]:checked').value}
+function disp(v){
+  if(v==='')return {t:'(empty)',none:true};
+  if(v.trim()==='')return {t:'(only spaces, '+v.length+')',none:true};
+  return {t:v.length>100?v.slice(0,100)+'… ('+v.length+' characters)':v};
+}
+function generate(){
+  const k=sel.value,g=G[k],m=mode();
+  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('hidden',o.dataset.for!==k));
+  const n=Math.min(25,Math.max(1,num('count',5)));
+  rows=[];
+  if(m==='All'||m==='Valid')rows=rows.concat(g.valid(n));
+  if(m==='All'||m==='Invalid')rows=rows.concat(g.invalid());
+  if(m==='All'||m==='Edge')rows=rows.concat(g.edge());
+  $('title').textContent=g.label+': '+rows.length+' values';
+  const list=$('list');list.textContent='';
+  rows.forEach(r=>{
+    const it=document.createElement('div');it.className='item';
+    const pill=document.createElement('span');pill.className='pill '+r.type;pill.textContent=r.type;
+    const d=disp(r.value),c=document.createElement('code');c.textContent=d.t;if(d.none)c.className='none';
+    const nt=document.createElement('span');nt.className='note';nt.textContent=r.note+(r.value.length>1?' · '+r.value.length+' characters':'');
+    it.append(pill,c,nt);list.appendChild(it);
+  });
+}
+function flash(btn,msg){const o=btn.textContent;btn.textContent=msg;setTimeout(()=>btn.textContent=o,1500)}
+$('copy').addEventListener('click',()=>{
+  const text=JSON.stringify(rows,null,2),b=$('copy');
+  const fb=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');flash(b,'Copied')}catch(e){}document.body.removeChild(t)};
+  try{navigator.clipboard.writeText(text).then(()=>flash(b,'Copied'),fb)}catch(e){fb()}
+});
+$('csv').addEventListener('click',()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv=['type,value,note'].concat(rows.map(r=>[q(r.type),q(r.value),q(r.note)].join(','))).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='test-data-'+sel.value+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
+});
+['type','count','nmin','nmax','tmin','tmax','dfmt'].forEach(i=>$(i).addEventListener('change',generate));
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',generate));
+$('gen').addEventListener('click',generate);
+const root=document.documentElement;
+$('theme').addEventListener('click',()=>{
+  const dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'light':'dark');
+});
+generate();
+})();
+</script>
+</body>
+</html>
