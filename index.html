@@ -123,7 +123,7 @@ const fd=d=>fp(d.getFullYear(),d.getMonth()+1,d.getDate());
 const G={
  name:{label:'Full name',
   valid:n=>rep(n,()=>V(pick(FIRST)+' '+pick(LAST),'Typical full name')),
-  invalid:()=>[I('','Empty value'),I('   ','Only spaces'),I('Ravi123','Digits in a name'),I('<script>alert(1)</script>','Script injection pattern'),I("'; DROP TABLE users;--",'SQL injection pattern'),I('A'.repeat(256),'256 characters, over a typical limit')],
+  invalid:()=>[I('','Empty value'),I('   ','Only spaces'),I('Ravi123','Digits in a name'),I('<script>alert(1)<\/script>','Script injection pattern'),I("'; DROP TABLE users;--",'SQL injection pattern'),I('A'.repeat(256),'256 characters, over a typical limit')],
   edge:()=>[E('A','Single character'),E("O'Brien",'Apostrophe'),E('Anne-Marie','Hyphen'),E('Müller','Accented letters'),E('அருண் குமார்','Tamil script'),E('  Ravi Kumar  ','Leading and trailing spaces'),E('Ravi 😀','Emoji')]},
  email:{label:'Email address',
   valid:n=>rep(n,()=>V(`${pick(FIRST).toLowerCase()}.${pick(LAST).toLowerCase()}${R(1,999)}@example.com`,'Standard address')),
@@ -152,14 +152,14 @@ const G={
  password:{label:'Password',
   valid:n=>rep(n,()=>V(shuffle(rs(L,2)+rs(LO,4)+rs(D,2)+rs('@#$%&*!',1)+rs(L+LO+D,R(1,6))),'8 to 14 characters with upper, lower, digit and special')),
   invalid:()=>[I('','Empty value'),I('Ab1@','Too short'),I('password1@','No uppercase letter'),I('PASSWORD1@','No lowercase letter'),I('Password@@','No digit'),I('Password12','No special character'),I('        ','Only spaces'),I('Aa1@'+'x'.repeat(130),'Over 128 characters'),I('Password1','Common password')],
-  edge:()=>[E('Ab1@'+rs(LO,4),'Exactly 8 characters'),E('Ab1@'+rs(L+LO+D,60),'64 characters'),E('Pass word1@','Contains a space'),E('Pässwörd1@','Accented letters'),E("Ab1@' OR '1'='1",'SQL injection pattern'),E('Ab1@<script>','Script tag'),E('Ab1@😀xyz','Emoji')]},
+  edge:()=>[E('Ab1@'+rs(LO,4),'Exactly 8 characters'),E('Ab1@'+rs(L+LO+D,60),'64 characters'),E('Pass word1@','Contains a space'),E('Pässwörd1@','Accented letters'),E("Ab1@' OR '1'='1",'SQL injection pattern'),E('Ab1@<scr'+'ipt>','Script tag'),E('Ab1@😀xyz','Emoji')]},
  number:{label:'Number in a range',
   valid:n=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];return rep(n,()=>V(R(a,b),'Inside '+a+' to '+b))},
   invalid:()=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];const r=[I(a-1,'Just below the minimum'),I(b+1,'Just above the maximum'),I('abc','Letters'),I('','Empty value'),I('12.5','Decimal'),I('1e3','Scientific notation')];if(a>=0)r.push(I('-1','Negative number'));return r},
   edge:()=>{let a=num('nmin',1),b=num('nmax',100);if(a>b)[a,b]=[b,a];const r=[E(a,'Minimum'),E(a+1,'Minimum plus one'),E(b-1,'Maximum minus one'),E(b,'Maximum'),E(' '+b+' ','Surrounding spaces')];if(a<=0&&b>=0)r.splice(2,0,E(0,'Zero'));return r}},
  text:{label:'Text of a given length',
   valid:n=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50)));return rep(n,()=>V(rs(LO+' ',R(a,b)).trim().padEnd(a,'x'),'Length '+a+' to '+b))},
-  invalid:()=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50))),r=[I('','Empty value'),I(' '.repeat(Math.max(a,1)),'Only spaces'),I(rs(LO,b+1),'One above the maximum'),I('<script>alert(1)</script>','Script injection pattern'),I("' OR '1'='1",'SQL injection pattern')];if(a>1)r.splice(2,0,I(rs(LO,a-1),'One below the minimum'));return r},
+  invalid:()=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50))),r=[I('','Empty value'),I(' '.repeat(Math.max(a,1)),'Only spaces'),I(rs(LO,b+1),'One above the maximum'),I('<script>alert(1)<\/script>','Script injection pattern'),I("' OR '1'='1",'SQL injection pattern')];if(a>1)r.splice(2,0,I(rs(LO,a-1),'One below the minimum'));return r},
   edge:()=>{const a=Math.max(0,num('tmin',3)),b=Math.min(2000,Math.max(a,num('tmax',50)));return [E(rs(LO,a),'Minimum length'),E(rs(LO,a+1),'Minimum plus one'),E(rs(LO,Math.max(0,b-1)),'Maximum minus one'),E(rs(LO,b),'Maximum length'),E('Line one\nLine two','Line break'),E('Test 😀 café','Emoji and accents'),E(' text ','Surrounding spaces')]}}
 };
 
